@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=71.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "paintinsp"
+version = "1.0.0"
+description = "AI-Based Industrial Paint Surface Defect Inspection System"
+authors = [{ name = "PaintInsp AI Team" }]
+license = { text = "MIT" }
+readme = "README.md"
+requires-python = ">=3.12"
+keywords = [
+    "computer-vision", "defect-detection", "paint-inspection",
+    "industrial-ai", "quality-control", "yolo", "anomaly-detection",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Manufacturing",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Image Recognition",
+]
+
+[project.scripts]
+paint-inspect  = "paintinsp.cli.inspect:main"
+paint-api      = "paintinsp.cli.api:main"
+paint-train    = "paintinsp.cli.train:main"
+paint-synth    = "paintinsp.cli.synthetic:main"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "pytest-cov>=5.0",
+    "httpx>=0.27",
+    "black>=24.0",
+    "ruff>=0.4",
+]
+gpu = ["torch>=2.2.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "-v --tb=short"
+
+[tool.coverage.run]
+source = ["src/paintinsp"]
+omit = ["*/tests/*"]
