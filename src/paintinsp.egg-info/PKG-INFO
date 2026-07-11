@@ -1,0 +1,194 @@
+Metadata-Version: 2.4
+Name: paintinsp
+Version: 1.0.0
+Summary: AI-Based Industrial Paint Surface Defect Inspection System
+Author: PaintInsp AI Team
+License: MIT
+Keywords: computer-vision,defect-detection,paint-inspection,industrial-ai,quality-control,yolo,anomaly-detection
+Classifier: Development Status :: 5 - Production/Stable
+Classifier: Intended Audience :: Manufacturing
+Classifier: Programming Language :: Python :: 3.12
+Classifier: Topic :: Scientific/Engineering :: Image Recognition
+Requires-Python: >=3.12
+Description-Content-Type: text/markdown
+Provides-Extra: dev
+Requires-Dist: pytest>=8.0; extra == "dev"
+Requires-Dist: pytest-asyncio>=0.23; extra == "dev"
+Requires-Dist: pytest-cov>=5.0; extra == "dev"
+Requires-Dist: httpx>=0.27; extra == "dev"
+Requires-Dist: black>=24.0; extra == "dev"
+Requires-Dist: ruff>=0.4; extra == "dev"
+Provides-Extra: gpu
+Requires-Dist: torch>=2.2.0; extra == "gpu"
+
+# PaintInsp AI — Industrial Paint Surface Defect Inspection System
+
+[![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://python.org)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.111-green.svg)](https://fastapi.tiangolo.com)
+[![YOLO11](https://img.shields.io/badge/YOLO-11-orange.svg)](https://ultralytics.com)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+> **AI-powered real-time paint surface quality inspection for automotive, aerospace, and industrial manufacturing.**
+
+---
+
+## Features
+
+| Capability | Details |
+|---|---|
+| 🔍 **27 Defect Classes** | Scratch, crack, blister, fish eye, delamination, corrosion, etc. |
+| 🤖 **Multi-Model AI Pipeline** | YOLO11 detection → segmentation → classification → anomaly |
+| 📐 **Physical Measurements** | Area (mm²), length, width, perimeter, circularity, severity score |
+| ⚖️ **PASS/FAIL Decision** | Rule-based engine with Grade A–D + repair cost estimate |
+| 🌐 **REST API** | FastAPI with WebSocket live camera stream |
+| 📊 **Web Dashboard** | Dark glassmorphism SPA — inspect, analytics, history, defect atlas |
+| 🎨 **Synthetic Data Generator** | Generate labeled training images for all 27 defect classes |
+| 🐳 **Docker Ready** | Multi-stage Dockerfile + docker-compose with Nginx + PostgreSQL |
+| 🔄 **Live Training API** | Fine-tune YOLO11 via REST endpoint with progress tracking |
+
+---
+
+## Quick Start
+
+### 1. Create virtual environment
+
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+pip install -e .
+```
+
+### 2. Install dependencies
+
+```powershell
+pip install -r requirements.txt
+```
+
+### 3. Launch the API + Dashboard
+
+```powershell
+paint-api --host 0.0.0.0 --port 8000
+```
+
+Open **http://localhost:8000/dashboard** → Dark glassmorphism dashboard  
+Open **http://localhost:8000/docs** → Interactive API docs
+
+---
+
+## CLI Reference
+
+### Inspect a single image
+
+```powershell
+paint-inspect --image panel.jpg --output results/ --format json,txt
+```
+
+### Inspect a folder of images
+
+```powershell
+paint-inspect --folder panels/ --output results/
+```
+
+### Generate synthetic training data
+
+```powershell
+paint-synth --output data/synthetic --n-images 1000 --format yolo
+```
+
+### Fine-tune YOLO11 detection model
+
+```powershell
+paint-train --model-type detection --dataset data/synthetic --epochs 100
+```
+
+---
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/health` | System health + model status |
+| `POST` | `/inspect/` | Inspect single image |
+| `POST` | `/inspect/batch` | Batch image inspection |
+| `WS` | `/inspect/stream/{cam}` | WebSocket live camera |
+| `GET` | `/statistics/` | Production analytics |
+| `GET` | `/statistics/inspections` | History with pagination |
+| `POST` | `/reports/generate` | Generate reports |
+| `POST` | `/train/` | Launch training job |
+| `GET` | `/train/{job_id}` | Training job status |
+
+---
+
+## Project Structure
+
+```
+paintInsp/
+├── src/paintinsp/
+│   ├── api/               FastAPI routes + app factory
+│   ├── models/            YOLO, EfficientNet, PatchCore, PaDiM
+│   ├── preprocessing/     CLAHE, denoise, sharpen pipeline
+│   ├── measurement/       Physical defect measurements
+│   ├── decision/          YAML-driven PASS/FAIL rules
+│   ├── inference/         6-stage orchestration engine
+│   ├── reports/           JSON, text, CSV, annotated image
+│   ├── database/          SQLAlchemy async ORM + repositories
+│   ├── training/          Training pipelines
+│   ├── cli/               CLI tools (inspect, api, train, synth)
+│   └── config/            Pydantic v2 schema + YAML loader
+├── dashboard/             Dark glassmorphism SPA
+│   ├── index.html
+│   ├── style.css
+│   └── app.js
+├── configs/
+│   ├── default.yaml       Full system config (27 defect classes)
+│   └── rules.yaml         PASS/FAIL rules per defect type
+├── tests/
+│   ├── unit/              Preprocessing, measurement, decision tests
+│   └── integration/       FastAPI endpoint tests
+├── Dockerfile
+├── docker-compose.yml
+├── pyproject.toml
+└── requirements.txt
+```
+
+---
+
+## Configuration
+
+All settings are in `configs/default.yaml`. Key sections:
+
+- **`defects.classes`** — 27 defect types with severity weights and repair costs
+- **`models`** — enable/disable each AI model, confidence thresholds
+- **`preprocessing`** — CLAHE, denoising, sharpening toggles
+- **`camera`** — camera index, resolution, calibration (pixels/mm)
+- **`database`** — SQLite (default) or PostgreSQL
+- **`api`** — host, port, CORS, upload size limits
+
+Decision rules are in `configs/rules.yaml` — tune per-defect count limits, area limits, and instant-fail conditions without changing code.
+
+---
+
+## Docker
+
+```powershell
+docker-compose up -d
+```
+
+Services:
+- `paintinsp-api` — FastAPI on port 8000
+- `paintinsp-db` — PostgreSQL 16
+- `paintinsp-nginx` — Nginx reverse proxy on port 80
+
+---
+
+## Running Tests
+
+```powershell
+pytest tests/ -v --cov=src/paintinsp
+```
+
+---
+
+## License
+
+MIT © PaintInsp AI Team

@@ -1,0 +1,5 @@
+[console_scripts]
+paint-api = paintinsp.cli.api:main
+paint-inspect = paintinsp.cli.inspect:main
+paint-synth = paintinsp.cli.synthetic:main
+paint-train = paintinsp.cli.train:main

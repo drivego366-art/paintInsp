@@ -1,0 +1,322 @@
+# ============================================================
+# Industrial Paint Surface Inspection Platform
+# configs/default.yaml
+# ============================================================
+
+environment: production
+version: "1.0.0"
+data_dir: data
+
+# ─── Defect Classes (27) ────────────────────────────────────
+defects:
+  classes:
+    - id: 0
+      name: scratch
+      display_name: "Scratch"
+      color: [220, 50, 50]
+      severity_weight: 3.0
+      repair_cost_per_cm2: 12.5
+      description: "Linear surface scratch from handling or transport"
+
+    - id: 1
+      name: orange_peel
+      display_name: "Orange Peel"
+      color: [255, 140, 0]
+      severity_weight: 2.0
+      repair_cost_per_cm2: 8.0
+      description: "Textured surface resembling orange skin, improper atomization"
+
+    - id: 2
+      name: blister
+      display_name: "Blister"
+      color: [0, 200, 200]
+      severity_weight: 4.0
+      repair_cost_per_cm2: 18.0
+      description: "Bubble-like swelling from moisture or solvent entrapment"
+
+    - id: 3
+      name: pinhole
+      display_name: "Pinhole"
+      color: [200, 50, 200]
+      severity_weight: 2.5
+      repair_cost_per_cm2: 10.0
+      description: "Tiny holes through the paint film"
+
+    - id: 4
+      name: fish_eye
+      display_name: "Fish Eye"
+      color: [255, 80, 150]
+      severity_weight: 3.0
+      repair_cost_per_cm2: 14.0
+      description: "Circular craters from silicone or oil contamination"
+
+    - id: 5
+      name: dust_nib
+      display_name: "Dust Nib"
+      color: [160, 160, 50]
+      severity_weight: 1.5
+      repair_cost_per_cm2: 6.0
+      description: "Embedded dust or particulate in paint film"
+
+    - id: 6
+      name: run
+      display_name: "Run"
+      color: [50, 120, 255]
+      severity_weight: 3.5
+      repair_cost_per_cm2: 16.0
+      description: "Vertical flow marks from excess paint application"
+
+    - id: 7
+      name: sag
+      display_name: "Sag"
+      color: [100, 50, 255]
+      severity_weight: 3.0
+      repair_cost_per_cm2: 14.0
+      description: "Drooping or sliding of wet paint film"
+
+    - id: 8
+      name: crack
+      display_name: "Crack"
+      color: [50, 50, 180]
+      severity_weight: 5.0
+      repair_cost_per_cm2: 25.0
+      description: "Fracture lines through paint layers"
+
+    - id: 9
+      name: chip
+      display_name: "Paint Chip"
+      color: [180, 50, 50]
+      severity_weight: 4.0
+      repair_cost_per_cm2: 20.0
+      description: "Loss of paint film fragment from impact"
+
+    - id: 10
+      name: peeling
+      display_name: "Peeling"
+      color: [255, 160, 0]
+      severity_weight: 5.0
+      repair_cost_per_cm2: 22.0
+      description: "Separation and lifting of paint layers"
+
+    - id: 11
+      name: delamination
+      display_name: "Delamination"
+      color: [220, 0, 120]
+      severity_weight: 5.0
+      repair_cost_per_cm2: 30.0
+      description: "Separation between paint layers or substrate"
+
+    - id: 12
+      name: dry_spray
+      display_name: "Dry Spray"
+      color: [180, 130, 70]
+      severity_weight: 2.0
+      repair_cost_per_cm2: 7.0
+      description: "Rough, powdery surface from overly dry spray"
+
+    - id: 13
+      name: overspray
+      display_name: "Overspray"
+      color: [70, 180, 130]
+      severity_weight: 1.5
+      repair_cost_per_cm2: 5.0
+      description: "Paint deposited beyond intended boundaries"
+
+    - id: 14
+      name: uneven_spray
+      display_name: "Uneven Spray"
+      color: [160, 110, 220]
+      severity_weight: 2.0
+      repair_cost_per_cm2: 8.5
+      description: "Non-uniform paint film thickness"
+
+    - id: 15
+      name: uneven_gloss
+      display_name: "Uneven Gloss"
+      color: [220, 190, 60]
+      severity_weight: 2.0
+      repair_cost_per_cm2: 8.0
+      description: "Inconsistent gloss level across panel surface"
+
+    - id: 16
+      name: mottling
+      display_name: "Mottling"
+      color: [110, 210, 160]
+      severity_weight: 2.5
+      repair_cost_per_cm2: 11.0
+      description: "Non-uniform color in metallic/pearl finishes"
+
+    - id: 17
+      name: cloudiness
+      display_name: "Cloudiness"
+      color: [190, 190, 190]
+      severity_weight: 2.0
+      repair_cost_per_cm2: 9.0
+      description: "Hazy or milky appearance in paint film"
+
+    - id: 18
+      name: solvent_pop
+      display_name: "Solvent Pop"
+      color: [255, 110, 110]
+      severity_weight: 3.5
+      repair_cost_per_cm2: 16.0
+      description: "Craters from trapped solvent escaping through film"
+
+    - id: 19
+      name: dirt
+      display_name: "Dirt"
+      color: [120, 100, 70]
+      severity_weight: 2.0
+      repair_cost_per_cm2: 7.5
+      description: "Contamination embedded in paint film"
+
+    - id: 20
+      name: contamination
+      display_name: "Contamination"
+      color: [70, 120, 100]
+      severity_weight: 3.0
+      repair_cost_per_cm2: 12.0
+      description: "Foreign material in or on paint surface"
+
+    - id: 21
+      name: burn_through
+      display_name: "Burn Through"
+      color: [50, 50, 100]
+      severity_weight: 5.0
+      repair_cost_per_cm2: 28.0
+      description: "Paint film damage from excessive heat during polishing"
+
+    - id: 22
+      name: sink_mark
+      display_name: "Sink Mark"
+      color: [100, 60, 20]
+      severity_weight: 3.0
+      repair_cost_per_cm2: 13.0
+      description: "Surface depression from substrate shrinkage"
+
+    - id: 23
+      name: paint_bubble
+      display_name: "Paint Bubble"
+      color: [0, 210, 255]
+      severity_weight: 3.5
+      repair_cost_per_cm2: 15.0
+      description: "Air bubble trapped beneath paint film"
+
+    - id: 24
+      name: wrinkle
+      display_name: "Wrinkle"
+      color: [200, 0, 200]
+      severity_weight: 3.0
+      repair_cost_per_cm2: 14.0
+      description: "Crinkled surface from premature surface drying"
+
+    - id: 25
+      name: water_spot
+      display_name: "Water Spot"
+      color: [110, 210, 255]
+      severity_weight: 2.0
+      repair_cost_per_cm2: 6.5
+      description: "Mineral deposits from water evaporation"
+
+    - id: 26
+      name: corrosion_under_paint
+      display_name: "Corrosion Under Paint"
+      color: [30, 120, 30]
+      severity_weight: 5.0
+      repair_cost_per_cm2: 35.0
+      description: "Rust or corrosion beneath paint film"
+
+# ─── Models ─────────────────────────────────────────────────
+models:
+  backend: pytorch
+  weights_dir: weights
+  enable_detection: true
+  enable_segmentation: false
+  enable_classification: false
+  enable_anomaly: false
+
+  detection:
+    model_name: yolo11n
+    weights_path: weights/yolo11n.pt
+    confidence_threshold: 0.25
+    iou_threshold: 0.45
+    input_size: 640
+    half_precision: false
+    device: auto
+
+  segmentation:
+    model_name: yolo11n-seg
+    weights_path: weights/yolo11n-seg.pt
+    confidence_threshold: 0.25
+    iou_threshold: 0.45
+    input_size: 640
+    device: auto
+
+  classification:
+    backbone: efficientnet_b4
+    weights_path: weights/classifier.pth
+    confidence_threshold: 0.5
+    input_size: 380
+    device: auto
+
+  anomaly:
+    algorithm: patchcore
+    backbone: wide_resnet50_2
+    weights_path: weights/patchcore.pt
+    score_threshold: 0.5
+    input_size: [256, 256]
+    device: auto
+
+# ─── Preprocessing ──────────────────────────────────────────
+preprocessing:
+  resize_to: null          # null = keep original size
+  clahe: true
+  clahe_clip_limit: 2.0
+  clahe_tile_grid: [8, 8]
+  denoise: false
+  sharpen: false
+  bilateral_filter: false
+  normalize: false
+
+# ─── Camera ─────────────────────────────────────────────────
+camera:
+  camera_id: cam_0
+  camera_type: usb
+  device_index: 0
+  width: 1920
+  height: 1080
+  fps: 30.0
+  calibration:
+    enabled: false
+    pixels_per_mm: 10.0
+
+# ─── Database ───────────────────────────────────────────────
+database:
+  backend: sqlite
+  sqlite_path: database/paintinsp.db
+  postgresql_url: "postgresql+asyncpg://user:pass@localhost:5432/paintinsp"
+  pool_size: 5
+  echo: false
+
+# ─── API ────────────────────────────────────────────────────
+api:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 1
+  reload: false
+  cors_origins: ["*"]
+  max_upload_size_mb: 100
+  dashboard_dir: dashboard
+
+# ─── Logging ────────────────────────────────────────────────
+logging:
+  level: INFO
+  log_dir: logs
+  json_format: false
+
+# ─── Reporting ──────────────────────────────────────────────
+reporting:
+  output_dir: results
+  formats: [json, txt]
+  include_annotated_image: true
+  company_name: "PaintInsp AI"

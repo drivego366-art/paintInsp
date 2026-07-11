@@ -1,0 +1,148 @@
+# ============================================================
+# PASS / FAIL Decision Rules
+# configs/rules.yaml
+#
+# All thresholds can be tuned per deployment.
+# Rules are evaluated in order; first violation triggers FAIL.
+# ============================================================
+
+# ── Global limits ───────────────────────────────────────────
+global:
+  max_total_defects: 10
+  max_combined_area_mm2: 500.0
+  max_overall_severity: 7.0
+
+# ── Grade thresholds ────────────────────────────────────────
+# Grade A: 0–2 defects, severity ≤ 3
+# Grade B: 3–5 defects, severity ≤ 5
+# Grade C: 6–9 defects, severity ≤ 7  (PASS boundary)
+# Grade D: 10+ defects or severity > 7 (FAIL)
+grades:
+  A:
+    max_defects: 2
+    max_severity: 3.0
+  B:
+    max_defects: 5
+    max_severity: 5.0
+  C:
+    max_defects: 9
+    max_severity: 7.0
+  D:
+    description: "Fail — exceeds Grade C thresholds"
+
+# ── Per-defect rules ────────────────────────────────────────
+defect_rules:
+  scratch:
+    max_count: 5
+    max_length_mm: 50.0
+    max_area_mm2: 200.0
+    auto_fail_if_any: false
+
+  orange_peel:
+    max_count: 10
+    max_area_mm2: 1000.0
+    auto_fail_if_any: false
+
+  blister:
+    max_count: 3
+    max_area_mm2: 100.0
+    auto_fail_if_any: false
+
+  pinhole:
+    max_count: 5
+    auto_fail_if_any: false
+
+  fish_eye:
+    max_count: 3
+    max_area_mm2: 50.0
+    auto_fail_if_any: false
+
+  dust_nib:
+    max_count: 10
+    auto_fail_if_any: false
+
+  run:
+    max_count: 2
+    max_length_mm: 30.0
+    auto_fail_if_any: false
+
+  sag:
+    max_count: 2
+    auto_fail_if_any: false
+
+  crack:
+    max_count: 0
+    auto_fail_if_any: true    # ANY crack → instant FAIL
+
+  chip:
+    max_count: 3
+    max_area_mm2: 50.0
+    auto_fail_if_any: false
+
+  peeling:
+    max_count: 0
+    auto_fail_if_any: true    # ANY peeling → instant FAIL
+
+  delamination:
+    max_count: 0
+    auto_fail_if_any: true    # ANY delamination → instant FAIL
+
+  dry_spray:
+    max_count: 5
+    auto_fail_if_any: false
+
+  overspray:
+    max_count: 5
+    auto_fail_if_any: false
+
+  uneven_spray:
+    max_count: 3
+    auto_fail_if_any: false
+
+  uneven_gloss:
+    max_count: 3
+    auto_fail_if_any: false
+
+  mottling:
+    max_count: 3
+    auto_fail_if_any: false
+
+  cloudiness:
+    max_count: 3
+    auto_fail_if_any: false
+
+  solvent_pop:
+    max_count: 5
+    auto_fail_if_any: false
+
+  dirt:
+    max_count: 5
+    auto_fail_if_any: false
+
+  contamination:
+    max_count: 3
+    auto_fail_if_any: false
+
+  burn_through:
+    max_count: 0
+    auto_fail_if_any: true    # ANY burn through → instant FAIL
+
+  sink_mark:
+    max_count: 3
+    auto_fail_if_any: false
+
+  paint_bubble:
+    max_count: 3
+    auto_fail_if_any: false
+
+  wrinkle:
+    max_count: 2
+    auto_fail_if_any: false
+
+  water_spot:
+    max_count: 5
+    auto_fail_if_any: false
+
+  corrosion_under_paint:
+    max_count: 0
+    auto_fail_if_any: true    # ANY corrosion → instant FAIL

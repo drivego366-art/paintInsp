@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PaintInsp AI — Industrial Paint Defect Inspection</title>
+  <meta name="description" content="AI-powered industrial paint surface defect inspection system. Detects 27+ paint defects with automated PASS/FAIL decisions." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ── Sidebar ──────────────────────────────────────────── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="20" cy="20" r="18" stroke="url(#g1)" stroke-width="2"/>
+        <path d="M12 20 L18 14 L24 20 L18 26 Z" fill="url(#g1)" opacity="0.9"/>
+        <circle cx="28" cy="14" r="3" fill="#00e5ff"/>
+        <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#00e5ff"/>
+            <stop offset="1" stop-color="#7c4dff"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-name">PaintInsp AI</div>
+      <div class="logo-sub">v1.0 Industrial</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <button class="nav-item active" data-tab="inspect" id="nav-inspect">
+      <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18A9 9 0 0 0 12 3zm0 2a7 7 0 1 1 0 14A7 7 0 0 1 12 5zm.5 3v5.25l4.5 2.67-.75 1.23L11 14.5V8h1.5z" fill="currentColor"/></svg>
+      Inspect
+    </button>
+    <button class="nav-item" data-tab="analytics" id="nav-analytics">
+      <svg viewBox="0 0 24 24"><path d="M3 3v18h18v-2H5V3H3zm15 13l-4-4.5-3 3.5-2.5-3L5 16.5V19h13v-3z" fill="currentColor"/></svg>
+      Analytics
+    </button>
+    <button class="nav-item" data-tab="history" id="nav-history">
+      <svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7a6.97 6.97 0 0 1-4.94-2.06l-1.42 1.42A8.96 8.96 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z" fill="currentColor"/></svg>
+      History
+    </button>
+    <button class="nav-item" data-tab="defects" id="nav-defects">
+      <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zm0 9.5L4.21 7.5 2 9l10 5 10-5-2.21-1.5L12 11.5zm0 4L4.21 11.5 2 13l10 5 10-5-2.21-1.5L12 15.5z" fill="currentColor"/></svg>
+      Defect Atlas
+    </button>
+  </nav>
+
+  <div class="sidebar-status" id="system-status">
+    <div class="status-dot" id="status-dot"></div>
+    <span id="status-text">Connecting…</span>
+  </div>
+</aside>
+
+<!-- ── Main ─────────────────────────────────────────────── -->
+<main class="main">
+
+  <!-- ── Header ─────────────────────────────────────────── -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="breadcrumb" id="breadcrumb">Inspect Panel</div>
+    </div>
+    <div class="topbar-right">
+      <div class="api-indicator" id="api-indicator">
+        <span class="pulse"></span>API
+      </div>
+      <div class="time-display" id="clock"></div>
+      <button class="settings-btn" id="settings-btn" title="System Settings" style="background:transparent; border:none; color:var(--text-secondary); cursor:pointer; display:flex; align-items:center; justify-content:center; padding:4px; transition:color var(--transition);">
+        <svg viewBox="0 0 24 24" style="width:20px; height:20px;"><path d="M19.43 12.98c.04-.32.07-.64.07-.98s-.03-.66-.07-.98l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.3-.61-.22l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65C14.46 2.18 14.25 2 14 2h-4c-.25 0-.46.18-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1c-.23-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64l2.11 1.65c-.04.32-.07.65-.07.98s.03.66.07.98l-2.11 1.65c-.19.15-.24.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.03.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.65c.61-.25 1.17-.59 1.69-.98l2.49 1c.23.09.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.65zM12 15.5c-1.93 0-3.5-1.57-3.5-3.5s1.57-3.5 3.5-3.5 3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5z" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- TAB: INSPECT                                         -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <section class="tab-content active" id="tab-inspect">
+    <!-- AI Summary Banner -->
+    <div class="ai-summary-banner" id="ai-summary-banner" style="display: none;">
+      <span class="ai-summary-title">AI SUMMARY</span>
+      <span class="ai-summary-text" id="ai-summary-text">Coating meets all industrial quality standards. Surface uniform with no visible defects.</span>
+    </div>
+
+    <div class="inspect-workspace">
+      <!-- Left Panel: Controls & Upload -->
+      <div class="card upload-card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z" fill="currentColor"/></svg>
+          Upload Panel Image
+        </div>
+        <div class="dropzone" id="dropzone">
+          <div class="drop-icon">
+            <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="rgba(0,229,255,.08)" stroke="rgba(0,229,255,.3)" stroke-width="2"/><path d="M32 20v16M24 28l8-8 8 8" stroke="#00e5ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 44h24" stroke="#7c4dff" stroke-width="2.5" stroke-linecap="round"/></svg>
+          </div>
+          <div class="drop-text">Drop image here or click to browse</div>
+          <div class="drop-sub">JPG, PNG, BMP, TIFF — up to 100 MB</div>
+          <input type="file" id="file-input" accept="image/*" hidden />
+        </div>
+
+        <div class="upload-preview" id="upload-preview" style="display:none;">
+          <img id="preview-img" alt="Preview" />
+          <div class="preview-info">
+            <span id="preview-name"></span>
+            <span id="preview-size"></span>
+          </div>
+        </div>
+
+        <div class="inspect-controls">
+          <div class="form-row">
+            <label>Panel ID</label>
+            <input type="text" id="panel-id-input" placeholder="e.g. PANEL-001" class="form-input" />
+          </div>
+          <div class="form-row">
+            <label>Operator</label>
+            <input type="text" id="operator-input" placeholder="e.g. John Smith" class="form-input" />
+          </div>
+        </div>
+
+        <button class="btn-primary" id="inspect-btn" disabled>
+          <svg viewBox="0 0 24 24"><path d="M9.5 6.5v3h-3v2h3v3h2v-3h3v-2h-3v-3h-2zM12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+          Run Inspection
+        </button>
+      </div>
+
+      <!-- Center Panel: Inspected Image -->
+      <div class="card image-card" id="image-panel">
+        <div id="results-empty" class="results-empty">
+          <svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="38" fill="rgba(124,77,255,.08)" stroke="rgba(124,77,255,.2)" stroke-width="1.5"/><path d="M40 25a15 15 0 1 0 0 30 15 15 0 0 0 0-30zm0 5a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1 5v5.5l4 2.3-.9 1.6-5.1-3V35h2z" fill="rgba(124,77,255,.5)"/></svg>
+          <p>Upload an image and click <strong>Run Inspection</strong> to begin</p>
+        </div>
+
+        <div id="results-image-content" style="display:none;">
+          <div class="annotated-wrap">
+            <img id="annotated-img" alt="Annotated inspection result" />
+          </div>
+          <div class="timing-bar" id="timing-bar"></div>
+        </div>
+
+        <div class="spinner-wrap" id="spinner-wrap" style="display:none;">
+          <div class="spinner"></div>
+          <div class="spinner-label">Running AI Inspection…</div>
+        </div>
+      </div>
+
+      <!-- Right Panel: Results Sidebar -->
+      <div class="results-sidebar" id="results-sidebar" style="display: none;">
+        <!-- Verdict Card -->
+        <div class="card verdict-card" id="verdict-card">
+          <div class="verdict-title">FINAL VERDICT</div>
+          <div class="verdict-value" id="verdict-value">FAIL</div>
+        </div>
+
+        <!-- Quality Score Card -->
+        <div class="card score-card" id="score-card">
+          <div class="score-title">QUALITY SCORE</div>
+          <div class="score-row">
+            <div class="score-value" id="score-value">38<span class="score-total">/100</span></div>
+          </div>
+          <div class="score-subtitle" id="score-subtitle">Quality score 38 below threshold 70</div>
+          <div class="score-cost-row" id="score-cost-row" style="margin-top: 12px; border-top: 1px solid rgba(255,255,255,0.04); padding-top: 10px; display: flex; justify-content: space-between; font-size: 11px; color: var(--text-secondary); font-family: var(--font-mono);">
+            <span>EST. REPAIR COST</span>
+            <span id="score-cost" style="color: var(--text-primary); font-weight: 700;">₹0.00</span>
+          </div>
+        </div>
+
+        <!-- Defects List -->
+        <div class="card defects-list-card">
+          <div class="defects-header">
+            <span>DETECTED DEFECTS</span>
+            <span class="defects-count-tag" id="defects-count-tag">2 anomalies</span>
+          </div>
+          <div class="defects-list" id="defects-list"></div>
+        </div>
+
+        <!-- Violations -->
+        <div class="card violations-card" id="violations-card" style="display:none;">
+          <div class="section-title violations-title">⚠ Rule Violations</div>
+          <ul id="violations-list" class="violations-list"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- TAB: ANALYTICS                                       -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <section class="tab-content" id="tab-analytics">
+    <div class="analytics-header">
+      <h2>Production Analytics</h2>
+      <div class="period-select">
+        <button class="period-btn active" data-days="7">7D</button>
+        <button class="period-btn" data-days="30">30D</button>
+        <button class="period-btn" data-days="90">90D</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-value" id="kpi-total">—</div>
+        <div class="kpi-label">Total Inspections</div>
+      </div>
+      <div class="kpi-card kpi-pass">
+        <div class="kpi-value" id="kpi-pass-rate">—</div>
+        <div class="kpi-label">Pass Rate</div>
+      </div>
+      <div class="kpi-card kpi-fail">
+        <div class="kpi-value" id="kpi-fail">—</div>
+        <div class="kpi-label">Failed Panels</div>
+      </div>
+      <div class="kpi-card kpi-cost">
+        <div class="kpi-value" id="kpi-cost">—</div>
+        <div class="kpi-label">Avg Repair Cost</div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="card chart-card">
+        <div class="card-title">Pass / Fail Ratio</div>
+        <canvas id="pass-fail-chart" height="240"></canvas>
+      </div>
+      <div class="card chart-card">
+        <div class="card-title">Top Defect Types</div>
+        <canvas id="defect-freq-chart" height="240"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- TAB: HISTORY                                         -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <section class="tab-content" id="tab-history">
+    <div class="history-header">
+      <h2>Inspection History</h2>
+      <div class="history-filters">
+        <select id="filter-decision" class="form-input form-select">
+          <option value="">All Decisions</option>
+          <option value="PASS">PASS</option>
+          <option value="FAIL">FAIL</option>
+        </select>
+        <button class="btn-secondary" id="refresh-history-btn">Refresh</button>
+      </div>
+    </div>
+    <div class="card">
+      <table class="history-table" id="history-table">
+        <thead>
+          <tr>
+            <th>Panel ID</th><th>Decision</th><th>Grade</th>
+            <th>Defects</th><th>Severity</th><th>Cost</th><th>Time</th>
+          </tr>
+        </thead>
+        <tbody id="history-tbody"></tbody>
+      </table>
+      <div class="table-empty" id="history-empty">No inspection records yet.</div>
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- TAB: DEFECT ATLAS                                    -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <section class="tab-content" id="tab-defects">
+    <h2>Defect Atlas — 27 Paint Surface Defects</h2>
+    <div class="defect-atlas" id="defect-atlas"></div>
+  </section>
+
+</main>
+
+<!-- ── Toast ─────────────────────────────────────────────── -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ── Settings Modal ────────────────────────────────────── -->
+<div class="modal-backdrop" id="settings-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(8px);">
+  <div class="card modal-card" style="width: 450px; padding: 24px; display: flex; flex-direction: column; gap: 16px; border: 1px solid var(--glass-border); box-shadow: var(--shadow-card);">
+    <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center;">
+      <h3 style="font-size: 16px; font-weight: 700; background: linear-gradient(135deg, var(--cyan), var(--violet)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">System Settings</h3>
+      <button class="modal-close-btn" id="settings-close-btn" style="background:transparent; border:none; color:var(--text-secondary); font-size: 20px; cursor:pointer;">&times;</button>
+    </div>
+    <div class="modal-body" style="display: flex; flex-direction: column; gap: 12px;">
+      <div class="form-row">
+        <label style="font-size:11px; color:var(--text-muted); font-weight:600; text-transform:uppercase; margin-bottom:4px; display:block;">Gemini API Key</label>
+        <input type="password" id="api-key-input" placeholder="AIzaSy..." class="form-input" style="width:100%;" />
+        <div style="font-size: 11px; color: var(--text-muted); margin-top: 6px; line-height: 1.4;">
+          Saved securely in your browser's local storage. This key is used to execute real, high-accuracy paint defect inspections using the **Gemini 3 Flash VLM** model.
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px;">
+      <button class="btn-secondary" id="settings-cancel-btn">Cancel</button>
+      <button class="btn-primary" id="settings-save-btn" style="margin-top:0; width:auto; padding:9px 24px;">Save Settings</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
